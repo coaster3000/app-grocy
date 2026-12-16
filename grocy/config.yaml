@@ -1,9 +1,9 @@
 ---
 name: Grocy
-version: dev
+version: 0.26.5
 slug: grocy
 description: ERP beyond your fridge! A groceries & household management solution for your home
-url: https://github.com/hassio-addons/app-grocy
+url: https://github.com/coaster3000/app-grocy
 ingress: true
 ingress_stream: true
 init: false
