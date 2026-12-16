@@ -1,5 +1,12 @@
 # Home Assistant Community App: Grocy
 
+> [!NOTE]
+> This is a personal fork of [`hassio-addons/app-grocy`](https://github.com/hassio-addons/app-grocy), maintained so I can keep my Grocy installation up to date while including custom features not yet merged upstream.
+>
+> You are welcome to use it by adding `https://github.com/coaster3000/app-grocy` as a custom repository in Home Assistant. I aim to keep this fork synced with upstream releases and security updates, though it is maintained on a best-effort basis.
+>
+> **Links & Support:** Status badges, documentation, and commit links below point to this fork. Upstream community links remain for general Grocy/Home Assistant discussions, and all GitHub Sponsors and Patreon links remain unaltered to support the original maintainer. Please open any issues specific to this fork [in this repository][issue-fork] rather than contacting the upstream maintainers.
+
 [![GitHub Release][releases-shield]][releases]
 ![Project Stage][project-stage-shield]
 [![License][license-shield]](LICENSE.md)
@@ -48,6 +55,9 @@ You have several options to get them answered:
 
 You could also [open an issue here][issue] GitHub.
 
+> [!IMPORTANT]
+> Any fork-specific issues or questions must be opened [in this repository][issue-fork], rather than on the upstream Discord, forum, or GitHub.
+
 ## Contributing
 
 This is an active open-source project. We are always open to people who want to
@@ -55,6 +65,9 @@ use the code or contribute to it.
 
 We have set up a separate document containing our
 [contribution guidelines](.github/CONTRIBUTING.md).
+
+> [!NOTE]
+> General bug fixes or improvements for the Grocy app should be submitted directly to [`hassio-addons/app-grocy`](https://github.com/hassio-addons/app-grocy).
 
 Thank you for being involved! :heart_eyes:
 
@@ -96,27 +109,28 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-[commits-shield]: https://img.shields.io/github/commit-activity/y/hassio-addons/app-grocy.svg
-[commits]: https://github.com/hassio-addons/app-grocy/commits/main
+[commits-shield]: https://img.shields.io/github/commit-activity/y/coaster3000/app-grocy.svg
+[commits]: https://github.com/coaster3000/app-grocy/commits/main
 [contributors]: https://github.com/hassio-addons/app-grocy/graphs/contributors
 [discord-ha]: https://discord.gg/c5DvZ4e
 [discord]: https://discord.me/hassioaddons
-[docs]: https://github.com/hassio-addons/app-grocy/blob/main/grocy/DOCS.md
+[docs]: https://github.com/coaster3000/app-grocy/blob/main/grocy/DOCS.md
 [forum]: https://community.home-assistant.io/t/home-assistant-community-add-on-grocy/112422?u=frenck
 [frenck]: https://github.com/frenck
-[github-actions-shield]: https://github.com/hassio-addons/app-grocy/workflows/CI/badge.svg
-[github-actions]: https://github.com/hassio-addons/app-grocy/actions
+[github-actions-shield]: https://img.shields.io/github/actions/workflow/status/coaster3000/app-grocy/release-ghcr.yaml?branch=main
+[github-actions]: https://github.com/coaster3000/app-grocy/actions
 [github-sponsors-shield]: https://frenck.dev/wp-content/uploads/2019/12/github_sponsor.png
 [github-sponsors]: https://github.com/sponsors/frenck
 [grocy-demo]: https://demo-en.grocy.info
 [grocy]: https://grocy.info/
 [issue]: https://github.com/hassio-addons/app-grocy/issues
-[license-shield]: https://img.shields.io/github/license/hassio-addons/app-grocy.svg
+[issue-fork]: https://github.com/coaster3000/app-grocy/issues
+[license-shield]: https://img.shields.io/github/license/coaster3000/app-grocy.svg
 [maintenance-shield]: https://img.shields.io/maintenance/yes/2026.svg
 [patreon-shield]: https://frenck.dev/wp-content/uploads/2019/12/patreon.png
 [patreon]: https://www.patreon.com/frenck
 [project-stage-shield]: https://img.shields.io/badge/project%20stage-experimental-yellow.svg
 [reddit]: https://reddit.com/r/homeassistant
-[releases-shield]: https://img.shields.io/github/release/hassio-addons/app-grocy.svg
-[releases]: https://github.com/hassio-addons/app-grocy/releases
+[releases-shield]: https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcoaster3000%2Fapp-grocy%2Fmain%2Fgrocy%2Fconfig.yaml&query=%24.version&label=version&color=blue
+[releases]: https://github.com/coaster3000/app-grocy/blob/main/grocy/CHANGELOG.md
 [repository]: https://github.com/hassio-addons/repository
