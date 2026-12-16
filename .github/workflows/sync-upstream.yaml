@@ -1,0 +1,128 @@
+name: Sync Upstream to Main
+
+on:
+  schedule:
+    # Runs daily at 06:00 UTC
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Fetch upstream and sync Edge + Stable branches
+        id: channels
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git remote add upstream https://github.com/hassio-addons/app-grocy.git
+          git fetch upstream main --tags
+
+          # 1. Sync Edge (upstream/main)
+          git checkout -B upstream-main upstream/main
+          git push origin upstream-main --force-with-lease
+
+          # 2. Identify latest Stable release and sync upstream-stable
+          STABLE_TAG=$(gh release view --repo hassio-addons/app-grocy --json tagName --jq '.tagName')
+          git checkout -B upstream-stable "refs/tags/${STABLE_TAG}"
+          git push origin upstream-stable --force-with-lease
+
+          EDGE_AHEAD=$(git rev-list --count "refs/tags/${STABLE_TAG}..upstream-main")
+          LATEST_EDGE_SHA=$(git rev-parse --short upstream-main)
+
+          echo "stable_tag=${STABLE_TAG}" >> "$GITHUB_OUTPUT"
+          echo "edge_ahead=${EDGE_AHEAD}" >> "$GITHUB_OUTPUT"
+          echo "latest_edge_sha=${LATEST_EDGE_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update Stable PR to main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STABLE_TAG: ${{ steps.channels.outputs.stable_tag }}
+        run: |
+          git fetch origin main
+          AHEAD=$(git rev-list --count origin/main..upstream-stable)
+          if [ "$AHEAD" -eq 0 ]; then
+            echo "main already includes latest stable release (${STABLE_TAG})."
+            exit 0
+          fi
+
+          {
+            echo "Automated **Stable** sync from \`hassio-addons/app-grocy\` tag \`${STABLE_TAG}\`."
+            echo ""
+            echo "### Checklist before merging"
+            echo "- [ ] Copy release notes below into \`grocy/CHANGELOG.md\`"
+            echo "- [ ] Bump \`version:\` in \`grocy/config.yaml\` (e.g., \`${STABLE_TAG#v}-custom.1\`)"
+            echo "- [ ] Merge PR and run **Manual Release to GHCR**"
+            echo ""
+            echo "---"
+            echo ""
+            gh release view "$STABLE_TAG" --repo hassio-addons/app-grocy --json tagName,url,body \
+              --jq '"### Upstream Release Notes: [\(.tagName)](\(.url))\n\n\(.body)"'
+          } > pr_body.md
+
+          EXISTING_PR=$(gh pr list --base main --head upstream-stable --state open --json number --jq '.[0].number')
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --title "Sync upstream stable ${STABLE_TAG}" --body-file pr_body.md
+            echo "Updated Stable PR #${EXISTING_PR}."
+          else
+            gh pr create \
+              --base main \
+              --head upstream-stable \
+              --title "Sync upstream stable ${STABLE_TAG}" \
+              --body-file pr_body.md
+          fi
+
+      - name: Track Edge commits in a GitHub Issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STABLE_TAG: ${{ steps.channels.outputs.stable_tag }}
+          EDGE_AHEAD: ${{ steps.channels.outputs.edge_ahead }}
+          LATEST_EDGE_SHA: ${{ steps.channels.outputs.latest_edge_sha }}
+        run: |
+          ISSUE_TITLE="Upstream Edge Commits"
+          EXISTING_ISSUE=$(gh issue list --state open --search "in:title \"${ISSUE_TITLE}\"" --json number,title --jq ".[] | select(.title == \"${ISSUE_TITLE}\") | .number" | head -n 1)
+
+          # Close the issue if Edge has caught up to Stable
+          if [ "$EDGE_AHEAD" -eq 0 ]; then
+            if [ -n "$EXISTING_ISSUE" ]; then
+              gh issue close "$EXISTING_ISSUE" --comment "Upstream Stable (\`${STABLE_TAG}\`) has caught up to Edge."
+            fi
+            echo "No Edge commits ahead of ${STABLE_TAG}."
+            exit 0
+          fi
+
+          {
+            echo "Commits on \`upstream-main\` ahead of Stable (\`${STABLE_TAG}\`)."
+            echo "Latest Edge SHA: \`${LATEST_EDGE_SHA}\`"
+            echo ""
+            echo "To pull a specific security patch onto \`main\`:"
+            echo "\`\`\`bash"
+            echo "git checkout main && git fetch origin upstream-main && git cherry-pick <hash>"
+            echo "\`\`\`"
+            echo ""
+            echo "### Edge Commits (${EDGE_AHEAD})"
+            git log "refs/tags/${STABLE_TAG}..upstream-main" --no-merges --pretty=format:"- %s (\`%h\`)"
+          } > issue_body.md
+
+          if [ -n "$EXISTING_ISSUE" ]; then
+            CURRENT_BODY=$(gh issue view "$EXISTING_ISSUE" --json body --jq '.body')
+            if echo "$CURRENT_BODY" | grep -q "Latest Edge SHA: \`${LATEST_EDGE_SHA}\`"; then
+              echo "Issue #${EXISTING_ISSUE} is already up to date (${LATEST_EDGE_SHA})."
+            else
+              gh issue edit "$EXISTING_ISSUE" --body-file issue_body.md
+              gh issue comment "$EXISTING_ISSUE" --body "New upstream Edge commit(s) detected (latest: \`${LATEST_EDGE_SHA}\`). See the issue description for the updated list."
+              echo "Updated Issue #${EXISTING_ISSUE} and posted notification."
+            fi
+          else
+            gh issue create --title "$ISSUE_TITLE" --body-file issue_body.md
+          fi
