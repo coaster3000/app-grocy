@@ -47,6 +47,7 @@ jobs:
       - name: Open or update Stable PR to main
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           STABLE_TAG: ${{ steps.channels.outputs.stable_tag }}
         run: |
           git fetch origin main
@@ -85,6 +86,7 @@ jobs:
       - name: Track Edge commits in a GitHub Issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           STABLE_TAG: ${{ steps.channels.outputs.stable_tag }}
           EDGE_AHEAD: ${{ steps.channels.outputs.edge_ahead }}
           LATEST_EDGE_SHA: ${{ steps.channels.outputs.latest_edge_sha }}
