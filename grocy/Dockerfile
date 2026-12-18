@@ -34,6 +34,12 @@ RUN \
         php85-tokenizer=8.5.13-r0 \
         php85-openssl=8.5.13-r0 \
         php85=8.5.13-r0 \
+    # Workaround for SQLite 3.54.1 regression breaking Grocy views (grocy/grocy#3010)
+    && apk add --no-cache \
+        --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main \
+        sqlite-libs=3.55.0-r0 \
+    \
+    && apk add --no-cache --virtual .build-dependencies \
     \
     && apk add --no-cache --virtual .build-dependencies \
         git=2.54.1-r0 \
