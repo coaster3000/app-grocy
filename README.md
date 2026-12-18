@@ -132,5 +132,5 @@ SOFTWARE.
 [project-stage-shield]: https://img.shields.io/badge/project%20stage-experimental-yellow.svg
 [reddit]: https://reddit.com/r/homeassistant
 [releases-shield]: https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcoaster3000%2Fapp-grocy%2Fmain%2Fgrocy%2Fconfig.yaml&query=%24.version&label=version&color=blue
-[releases]: https://github.com/coaster3000/app-grocy/blob/main/grocy/CHANGELOG.md
+[releases]: https://github.com/coaster3000/app-grocy/releases
 [repository]: https://github.com/hassio-addons/repository
