@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 jobs:
@@ -52,3 +52,39 @@ jobs:
             ghcr.io/coaster3000/app-grocy:latest
           build-args: |
             BUILD_VERSION=${{ steps.meta.outputs.version }}
+
+      - name: Extract release notes from grocy/CHANGELOG.md
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          awk -v ver="## ${VERSION}" '
+            index($0, ver) == 1 && (length($0) == length(ver) || substr($0, length(ver) + 1, 1) == " ") { found=1; next }
+            found && /^## / { exit }
+            found { print }
+          ' grocy/CHANGELOG.md > release_notes.md
+
+          if grep -q '[^[:space:]]' release_notes.md; then
+            {
+              echo ""
+              echo "---"
+              echo "**Container Image:** \`ghcr.io/coaster3000/app-grocy:${VERSION}\`"
+              echo "**Full Changelog:** [\`grocy/CHANGELOG.md\`](https://github.com/coaster3000/app-grocy/blob/main/grocy/CHANGELOG.md)"
+            } >> release_notes.md
+          fi
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.meta.outputs.version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if grep -q '[^[:space:]]' release_notes.md; then
+              gh release edit "$TAG" --title "$TAG" --notes-file release_notes.md
+            fi
+          else
+            if grep -q '[^[:space:]]' release_notes.md; then
+              gh release create "$TAG" --target main --title "$TAG" --notes-file release_notes.md
+            else
+              gh release create "$TAG" --target main --title "$TAG" --generate-notes
+            fi
+          fi
